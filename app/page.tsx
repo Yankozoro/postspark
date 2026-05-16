@@ -16,14 +16,8 @@ export default function Home() {
   };
 
   const generatePosts = async () => {
-    if (!topic.trim()) {
-      alert("Please enter a topic or idea");
-      return;
-    }
-    if (!apiKey.trim()) {
-      alert("Please enter your Grok / OpenAI API Key");
-      return;
-    }
+    if (!topic.trim()) return alert("Please enter a topic");
+    if (!apiKey.trim()) return alert("Please enter your API Key");
 
     setLoading(true);
     try {
@@ -37,28 +31,28 @@ export default function Home() {
           model: "grok-3",
           messages: [{
             role: "system",
-            content: "You are an expert LinkedIn and Twitter ghostwriter. Create highly engaging, value-packed posts."
+            content: "You are an expert LinkedIn and Twitter ghostwriter."
           }, {
             role: "user",
-            content: `Create 3 different high-engagement versions for LinkedIn and Twitter about this topic:\n\n${topic}\n\nMake them natural, use emojis wisely, and add 4-6 relevant hashtags at the end of each post.`
+            content: `Create 3 different high-engagement posts about: ${topic}. Use emojis naturally and add relevant hashtags.`
           }],
           temperature: 0.85,
           max_tokens: 1500,
         }),
       });
 
-      if (!response.ok) throw new Error("API Error - Check your API key");
+      if (!response.ok) throw new Error("API request failed");
 
       const data = await response.json();
       const content = data.choices[0].message.content;
-
+      
       const posts = content
         .split(/\n\n\d+\.\s*|\n\n(?=\d\.|\*\*)/)
-        .filter(p => p.trim().length > 20);
+        .filter((p: string) => p.trim().length > 20);
 
       setResults(posts);
     } catch (err: any) {
-      alert("Error: " + err.message + "\n\nMake sure your API key is correct.");
+      alert("Error: " + err.message + "\n\nCheck your API key");
     }
     setLoading(false);
   };
